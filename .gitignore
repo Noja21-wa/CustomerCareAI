@@ -1,0 +1,36 @@
+
+# Secrets et variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Environnement Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Données et bases locales
+data/
+chroma_db/
+tickets.db
+*.sqlite
+*.sqlite3
+
+# Fichiers temporaires
+*.log
+.DS_Store
+
+# Évaluation
+evaluation/eval_progress.json
+evaluation/ragas_progress.json
+
+# Mobile - Expo / React Native
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/

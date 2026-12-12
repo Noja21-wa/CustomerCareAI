@@ -1,0 +1,13 @@
+# Dépendances de CustomerCare AI (versions non figées).
+# Pour figer exactement ton environnement : pip freeze > requirements-freeze.txt
+pandas
+pyarrow
+huggingface_hub
+matplotlib
+google-genai
+chromadb
+python-dotenv
+fastapi
+uvicorn
+httpx
+pytest

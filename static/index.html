@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CustomerCare AI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2234%22 cy=%2236%22 r=%2230%22 fill=%22%233A47FF%22/><circle cx=%2266%22 cy=%2236%22 r=%2230%22 fill=%22%23FF3D8B%22/><circle cx=%2250%22 cy=%2268%22 r=%2230%22 fill=%22%23FFC933%22/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14112E;--blue:#3A47FF;--pink:#FF3D8B;--yellow:#FFC933;--mint:#12D6A0;--violet:#7A3CFF;
+  --bg:#F5F2FF;--muted:#6B6890;--line:#E4DFF7;
+  --display:'Unbounded','Arial Black',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+button{font:inherit;cursor:pointer;border:0}
+input,textarea{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.hidden{display:none!important}
+.wrap{max-width:1320px;margin:0 auto;padding:0 32px}
+@media(max-width:980px){.wrap{padding:0 16px}}
+
+/* navigation */
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px 0 26px}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:600;font-size:1.05rem;letter-spacing:-.02em}
+.mark{width:44px;height:36px;position:relative}
+.mark i{position:absolute;width:24px;height:24px;border-radius:50%;mix-blend-mode:multiply}
+.mark i:nth-child(1){background:var(--blue);left:0;top:0}.mark i:nth-child(2){background:var(--pink);left:16px;top:0}.mark i:nth-child(3){background:var(--yellow);left:8px;top:12px}
+.seg{display:flex;background:#fff;border-radius:999px;padding:5px;gap:4px}
+.seg button{background:transparent;border-radius:999px;padding:10px 20px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px}
+.seg button i{width:10px;height:10px;border-radius:50%;display:block}
+.seg button[aria-selected=true]{background:var(--ink);color:#fff}
+
+/* bandeau d'espace : dit qui utilise quoi */
+.band{border-radius:32px;padding:26px 32px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.band h1{font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,2.6vw,2.2rem);letter-spacing:-.045em;line-height:1.1}
+.band p{max-width:52ch;font-size:1.02rem}
+.band.client{background:var(--yellow)}.band.agent{background:var(--blue);color:#fff}.band.quality{background:var(--violet);color:#fff}
+.who{background:rgba(20,17,46,.12);border-radius:999px;padding:6px 16px;font-weight:700;font-size:.9rem;white-space:nowrap}
+.band.agent .who,.band.quality .who{background:rgba(255,255,255,.2)}
+
+h2.t{font-family:var(--display);font-weight:600;font-size:1.1rem;letter-spacing:-.035em;margin-bottom:6px}
+.sub{color:var(--muted);font-size:.95rem;margin-bottom:16px}
+.box{background:#fff;border-radius:30px;padding:28px 30px}
+.field{display:block;width:100%;border:2px solid var(--line);border-radius:18px;padding:13px 16px;background:#fff;font-size:1rem}
+.field:focus{border-color:var(--blue);outline:none}
+textarea.field{min-height:170px;resize:vertical}
+label.l{display:block;font-weight:700;font-size:.92rem;margin:14px 0 6px}
+.btn{border-radius:999px;padding:14px 26px;font-family:var(--display);font-weight:600;font-size:.88rem;transition:transform .15s}
+.btn:hover{transform:scale(1.02)}.btn[disabled]{opacity:.6;cursor:wait;transform:none}
+.btn.ink{background:var(--ink);color:#fff}.btn.blue{background:var(--blue);color:#fff}.btn.yellow{background:var(--yellow);color:var(--ink)}.btn.mint{background:var(--mint);color:var(--ink)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.pill{background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:600}.pill:hover{background:#E6E0FB}
+.err{background:#FFE3EC;color:#8B1239;border-radius:16px;padding:12px 16px;margin-top:14px;font-weight:600}
+
+/* ---- client ---- */
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.two{grid-template-columns:1fr}}
+.done-card{background:var(--mint);border-radius:30px;padding:34px 32px}
+.done-card .big{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,5vw,3.4rem);letter-spacing:-.05em;line-height:1;margin:10px 0 14px}
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}
+.step{background:var(--bg);border-radius:18px;padding:14px 12px;text-align:center;font-weight:700;font-size:.9rem;color:var(--muted)}
+.step.on{background:var(--ink);color:#fff}.step.ok{background:var(--mint);color:var(--ink)}
+.bubble{background:var(--mint);border-radius:28px 28px 28px 8px;padding:24px 26px;white-space:pre-wrap}
+.quote{background:var(--bg);border-radius:18px;padding:14px 16px;font-size:.95rem;color:var(--muted)}
+
+/* ---- agent ---- */
+.desk{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.desk{grid-template-columns:1fr}}
+.inbox{background:#fff;border-radius:30px;padding:22px 18px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+@media(max-width:980px){.inbox{position:static;max-height:none}}
+.inbox-h{display:flex;justify-content:space-between;align-items:center;padding:0 8px 12px}
+.inbox-h h2{font-family:var(--display);font-weight:600;font-size:1.05rem;letter-spacing:-.035em}
+.mini{background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem}
+.item{display:block;width:100%;text-align:left;background:transparent;border-radius:20px;padding:14px;margin-bottom:4px;border:2px solid transparent}
+.item:hover{background:var(--bg)}
+.item[aria-current=true]{border-color:var(--blue);background:#F0F1FF}
+.item .top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px}
+.item b{font-family:var(--display);font-weight:600;font-size:.88rem;letter-spacing:-.03em}
+.item p{font-size:.9rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item small{color:var(--muted);font-size:.8rem}
+.badge{display:inline-block;border-radius:999px;padding:3px 12px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.s-new{background:#FFE3EC;color:#B0124F}.s-analyzed{background:#E1E4FF;color:#2330C9}.s-replied{background:#C9F7EA;color:#057A5B}
+.b-expl{background:#E1E4FF;color:#2330C9}.b-nonmon{background:#C9F7EA;color:#057A5B}.b-mon{background:#FFEDB8;color:#8A5600}.b-other{background:#ECEAF6;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:44px 20px}
+.bench{display:grid;gap:16px}
+.bench-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bench-h h2{font-family:var(--display);font-weight:800;font-size:1.6rem;letter-spacing:-.045em}
+.letter{background:#fff;border-radius:30px;padding:24px 28px}
+.letter .txt{font-size:1.08rem;margin-top:8px;white-space:pre-wrap}
+.letter small{color:var(--muted)}
+.stages{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip-st{border-radius:999px;padding:8px 18px;font-weight:700;font-size:.9rem;opacity:.3;transition:opacity .3s,transform .3s}
+.chip-st:nth-child(1){background:var(--blue);color:#fff}.chip-st:nth-child(2){background:var(--pink);color:#fff}.chip-st:nth-child(3){background:var(--yellow);color:var(--ink)}
+.stages.run .chip-st.on{opacity:1;transform:translateY(-3px)}.stages.run .chip-st.done{opacity:1}
+.stages.idle .chip-st{opacity:1}
+.sect{background:#fff;border-radius:30px;padding:24px 28px}
+.sect .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.sect .head span{color:var(--muted);font-size:.88rem}
+.best{background:var(--violet);color:#fff;border-radius:26px;padding:20px 22px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ring{position:relative;width:84px;height:84px;flex:none}.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:600;font-size:1.05rem;letter-spacing:-.04em}
+.best small{display:block;opacity:.85;font-size:.88rem}
+.best h3{font-family:var(--display);font-weight:600;font-size:.98rem;letter-spacing:-.03em;line-height:1.3;margin:4px 0 8px}
+.best details,.row details{grid-column:1/-1}
+summary{cursor:pointer;font-weight:700;font-size:.88rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::before{content:"+ ";font-weight:800}details[open] summary::before{content:"– "}
+.best .excerpt{background:rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;margin-top:8px;font-size:.93rem}
+.others{display:grid;gap:8px;margin-top:10px}
+.row{background:var(--bg);border-radius:20px;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.row .ring{width:50px;height:50px}.row .ring b{font-size:.74rem}
+.row small{color:var(--muted);display:block;font-size:.85rem}
+.row summary{color:var(--blue);margin-top:2px}
+.row .excerpt{background:#fff;border-radius:14px;padding:10px 12px;margin-top:6px;font-size:.9rem}
+.conf{border-radius:20px;padding:14px 18px;margin-bottom:14px;font-weight:600}
+.conf.none{background:#FFE3EC;color:#8B1239}.conf.weak{background:#FFF1C9;color:#7A4E00}
+.cbadge{border-radius:999px;padding:3px 12px;font-size:.78rem;font-weight:700}
+.cbadge.good{background:#C9F7EA;color:#057A5B}.cbadge.weak{background:#FFF1C9;color:#7A4E00}
+.memo section+section{margin-top:16px}
+.memo h3{font-family:var(--display);font-weight:600;font-size:.92rem;letter-spacing:-.03em;margin-bottom:6px}
+.memo ul{padding-left:20px;display:grid;gap:8px}.memo li::marker{color:var(--pink)}
+.src{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.76rem;font-weight:700;margin-left:6px;white-space:nowrap;background:#E1E4FF;color:#2330C9}
+.src.gen{background:#FFD9E8;color:#B0124F}
+.reply{background:var(--mint);border-radius:30px 30px 30px 8px;padding:24px 28px}
+.reply textarea{width:100%;min-height:210px;border:0;border-radius:18px;padding:16px 18px;background:#fff;font:inherit;font-size:1.02rem;resize:vertical}
+.reply textarea:focus{outline:3px solid var(--ink)}
+.reply .bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.reply .note{font-size:.88rem}
+.sent{background:#fff;border:3px solid var(--mint);border-radius:30px;padding:24px 28px}
+.sent .body{white-space:pre-wrap;margin-top:8px}
+
+/* ---- qualité ---- */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.tile{border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px}
+.tile b{font-family:var(--display);font-weight:800;letter-spacing:-.06em;line-height:1;font-size:3rem}.tile span{font-weight:600}
+.l1{grid-column:span 2;background:var(--pink);color:#fff}.l2{grid-column:span 2;background:var(--blue);color:#fff}.l3{grid-column:span 2;background:var(--mint);color:var(--ink)}
+@media(max-width:900px){.l1,.l2,.l3{grid-column:span 6}}
+.sec-title{font-family:var(--display);font-weight:800;font-size:clamp(1.3rem,2.4vw,1.8rem);letter-spacing:-.045em;margin:34px 0 4px}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:900px){.panels{grid-template-columns:1fr}}
+.panel{background:#fff;border-radius:30px;padding:26px 28px}
+.panel h3{font-family:var(--display);font-weight:600;font-size:.98rem;letter-spacing:-.03em;margin-bottom:16px}
+.hbar{display:grid;grid-template-columns:minmax(110px,1.2fr) minmax(80px,1fr) 46px;gap:12px;align-items:center;margin-bottom:10px;font-size:.92rem}
+.hbar .track{height:14px;background:var(--bg);border-radius:999px;overflow:hidden}
+.hbar .track i{display:block;height:100%;border-radius:999px;transform-origin:left;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.hbar em{font-style:normal;font-weight:800;text-align:right}
+.donut-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.donut{width:160px;height:160px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,transparent 52%,#000 53%);mask:radial-gradient(circle,transparent 52%,#000 53%)}
+.legend{display:grid;gap:8px;font-size:.92rem}.legend div{display:flex;align-items:center;gap:10px}.legend i{width:14px;height:14px;border-radius:50%}.legend b{margin-left:auto;padding-left:14px}
+.years{display:flex;align-items:flex-end;gap:7px;height:180px;padding-bottom:24px}
+.years div{flex:1;background:var(--violet);border-radius:12px 12px 4px 4px;position:relative;min-height:4px;animation:rise .8s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+.years div:hover{background:var(--pink)}
+.years span{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);font-size:.74rem;color:var(--muted);font-weight:600}
+@keyframes rise{from{transform:scaleY(0)}}
+.insight{margin-top:12px;background:var(--ink);color:#fff;border-radius:28px;padding:26px 30px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.insight strong{font-family:var(--display);font-weight:600;font-size:1rem;letter-spacing:-.03em;color:var(--yellow)}
+/* ---- mobile : rien ne doit dépasser de l'écran ---- */
+.desk>*,.two>*,.panels>*,.bench>*,.bench,.sect,.letter,.reply,.sent,.memo,.box{min-width:0}
+.best{grid-template-columns:auto minmax(0,1fr)}
+.row{grid-template-columns:auto minmax(0,1fr) auto}
+.best h3,.row b,.item p,.letter .txt{overflow-wrap:anywhere}
+@media(max-width:600px){
+  .wrap{padding:0 12px}
+  .band{padding:22px 22px}
+  .sect,.letter,.reply,.sent,.box,.panel,.done-card{padding:20px 18px;border-radius:26px}
+  .best{padding:18px 16px;gap:14px}
+  .ring{width:70px;height:70px}
+  .row{grid-template-columns:auto minmax(0,1fr);gap:10px 12px}
+  .row .badge{grid-column:2;justify-self:start}
+  .sect .head{flex-wrap:wrap}
+  .stepper{grid-template-columns:1fr}
+  .seg button{padding:9px 14px}
+  .insight{padding:22px 20px}
+  .tile b{font-size:2.4rem}
+}
+footer{padding:34px 0 44px;color:var(--muted);font-size:.86rem;max-width:80ch}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>CustomerCare AI</div>
+    <div class="seg" role="tablist">
+      <button role="tab" id="t-client" aria-selected="true"><i style="background:var(--yellow)"></i>Client</button>
+      <button role="tab" id="t-agent" aria-selected="false"><i style="background:var(--blue)"></i>Agent</button>
+      <button role="tab" id="t-quality" aria-selected="false"><i style="background:var(--violet)"></i>Qualité</button>
+    </div>
+  </nav>
+
+  <!-- ================= CLIENT ================= -->
+  <section id="v-client">
+    <div class="band client">
+      <div><h1>Espace client</h1><p>Dépose ta réclamation et suis son traitement. Tu recevras la réponse d'un conseiller ici même.</p></div>
+      <span class="who">Pour : le client</span>
+    </div>
+    <div class="two">
+      <div>
+        <div class="box" id="form-box">
+          <h2 class="t">Déposer une réclamation</h2>
+          <p class="sub">Décris le problème avec tes mots. Les données de démonstration étant américaines, écris en anglais.</p>
+          <label class="l" for="c-name">Ton prénom (facultatif)</label>
+          <input class="field" id="c-name" maxlength="60" autocomplete="given-name">
+          <label class="l" for="c-text">Ta réclamation</label>
+          <textarea class="field" id="c-text" placeholder="Ex. : A debt collector keeps calling me even after I asked them to stop…"></textarea>
+          <div class="pills" id="examples"></div>
+          <button class="btn ink" id="c-send">Envoyer ma réclamation</button>
+          <div id="c-err"></div>
+        </div>
+        <div class="done-card hidden" id="done-box">
+          <h2 class="t">Réclamation envoyée</h2>
+          <p>Un conseiller va l'examiner. Garde ce numéro pour suivre le traitement :</p>
+          <div class="big" id="done-ref"></div>
+          <button class="btn ink" id="again">Déposer une autre réclamation</button>
+        </div>
+      </div>
+      <div class="box">
+        <h2 class="t">Suivre ma réclamation</h2>
+        <p class="sub">Entre ton numéro de suivi.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="field" id="k-code" placeholder="CC-1001" style="flex:1;min-width:140px" aria-label="Numéro de suivi">
+          <button class="btn yellow" id="k-go">Voir</button>
+        </div>
+        <div id="k-err"></div>
+        <div id="k-res" class="hidden">
+          <div class="stepper" id="k-steps"></div>
+          <div class="quote" id="k-text"></div>
+          <div id="k-reply" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AGENT ================= -->
+  <section id="v-agent" class="hidden">
+    <div class="band agent">
+      <div><h1>Bureau de l'agent</h1><p>Ouvre une réclamation, laisse l'assistant retrouver les cas similaires, corrige le brouillon puis envoie la réponse.</p></div>
+      <span class="who">Pour : le conseiller clientèle</span>
+    </div>
+    <div class="desk">
+      <aside class="inbox">
+        <div class="inbox-h"><h2>Boîte de réception</h2><button class="mini" id="refresh">Actualiser</button></div>
+        <div id="inbox"></div>
+      </aside>
+      <div id="bench"><div class="box empty"><h2 class="t">Aucune réclamation ouverte</h2><p>Choisis une réclamation dans la boîte de réception. Si elle est vide, dépose-en une depuis l'espace Client.</p></div></div>
+    </div>
+  </section>
+
+  <!-- ================= QUALITE ================= -->
+  <section id="v-quality" class="hidden">
+    <div class="band quality">
+      <div><h1>Tableau de bord qualité</h1><p>Où en est le traitement, et quels problèmes reviennent le plus souvent dans l'historique.</p></div>
+      <span class="who">Pour : le responsable qualité</span>
+    </div>
+    <div id="reg"></div>
+  </section>
+
+  <footer>Données historiques : CFPB Consumer Complaint Database (réclamations américaines). L'assistant propose, l'agent décide : aucune réponse n'est envoyée sans validation humaine.</footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const PAL = ['#3A47FF','#FF3D8B','#FFC933','#12D6A0','#7A3CFF','#FF8A3D'];
+const EXEMPLES = {
+  "Rapport de crédit erroné": "I found an incorrect late payment on my credit report and the credit bureau refuses to remove it.",
+  "Appels de recouvrement": "A debt collector calls me four times a day even after I asked them in writing to stop contacting me.",
+  "Prêt immobilier": "My mortgage servicer did not apply my payments correctly and now threatens foreclosure on my home.",
+  "Frais bancaires": "My bank charged overdraft fees on my checking account for a transaction that never cleared."
+};
+const REPONSES = {
+  "Closed with explanation": ["Clos avec explication", "expl"], "Closed with non-monetary relief": ["Clos, mesure corrective", "nonmon"],
+  "Closed with monetary relief": ["Clos, compensation", "mon"], "In progress": ["En cours", "other"], "Untimely response": ["Hors délai", "other"], "Closed": ["Clos", "other"]
+};
+const STATUT = {new: ["Nouvelle", "s-new"], analyzed: ["Analysée", "s-analyzed"], replied: ["Répondue", "s-replied"]};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr = n => n.toLocaleString('fr-FR');
+const when = iso => iso ? new Date(iso).toLocaleString('fr-FR', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
+async function api(url, opts){
+  const r = await fetch(url, opts); const d = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(d.detail || 'Erreur inconnue'); return d;
+}
+const post = (url, body) => api(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body || {})});
+
+/* ---------- navigation ---------- */
+const SPACES = ['client', 'agent', 'quality'];
+function go(space){
+  SPACES.forEach(s => { $('#v-' + s).classList.toggle('hidden', s !== space); $('#t-' + s).setAttribute('aria-selected', s === space); });
+  history.replaceState(null, '', '#' + space);
+  if(space === 'agent') loadInbox(); if(space === 'quality') loadStats();
+}
+SPACES.forEach(s => $('#t-' + s).onclick = () => go(s));
+
+/* ---------- CLIENT ---------- */
+Object.entries(EXEMPLES).forEach(([k, v]) => {
+  const b = document.createElement('button'); b.className = 'pill'; b.textContent = k;
+  b.onclick = () => { $('#c-text').value = v; $('#c-text').focus(); }; $('#examples').appendChild(b);
+});
+$('#c-send').onclick = async () => {
+  $('#c-err').innerHTML = ''; $('#c-send').disabled = true;
+  try{
+    const d = await post('/api/tickets', {name: $('#c-name').value, text: $('#c-text').value});
+    $('#done-ref').textContent = d.ref; $('#form-box').classList.add('hidden'); $('#done-box').classList.remove('hidden');
+    $('#k-code').value = d.ref;
+  }catch(e){ $('#c-err').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  $('#c-send').disabled = false;
+};
+$('#again').onclick = () => { $('#c-text').value = ''; $('#done-box').classList.add('hidden'); $('#form-box').classList.remove('hidden'); };
+$('#k-go').onclick = async () => {
+  $('#k-err').innerHTML = ''; $('#k-res').classList.add('hidden');
+  try{
+    const d = await api('/api/track/' + encodeURIComponent($('#k-code').value.trim()));
+    const replied = d.status === 'replied';
+    $('#k-steps').innerHTML = `<div class="step ok">Reçue</div><div class="step ${replied ? 'ok' : 'on'}">En traitement</div><div class="step ${replied ? 'ok' : ''}">Répondue</div>`;
+    $('#k-text').innerHTML = `<b>${esc(d.ref)}</b> · déposée le ${esc(when(d.created))}<br>${esc(d.text)}`;
+    $('#k-reply').innerHTML = replied ? `<h2 class="t">Réponse de ton conseiller</h2><div class="bubble">${esc(d.reply)}</div>` : `<p class="sub">Un conseiller examine ta réclamation. Reviens consulter cette page plus tard.</p>`;
+    $('#k-res').classList.remove('hidden');
+  }catch(e){ $('#k-err').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+};
+
+/* ---------- AGENT ---------- */
+let current = null, runTimers = [];
+async function loadInbox(){
+  const list = await api('/api/agent/tickets');
+  $('#inbox').innerHTML = list.length ? list.map(t => {
+    const [lib, cls] = STATUT[t.status];
+    return `<button class="item" data-id="${t.id}" aria-current="${current === t.id}"><div class="top"><b>${esc(t.ref)}</b><span class="badge ${cls}">${lib}</span></div>
+    <p>${esc(t.text)}</p><small>${esc(t.name)} · ${esc(when(t.created))}</small></button>`; }).join('')
+    : '<div class="empty">Aucune réclamation reçue pour le moment.</div>';
+  document.querySelectorAll('.item').forEach(el => el.onclick = () => openTicket(+el.dataset.id));
+}
+$('#refresh').onclick = loadInbox;
+
+function inline(t){
+  t = esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  t = t.replace(/\(supported by cases?\s*([^)]+)\)/gi, (_, c) => `<span class="src">d'après ${c.replace(/\band\b/g,'+')}</span>`);
+  return t.replace(/\(general suggestion[^)]*\)/gi, '<span class="src gen">hors dossiers</span>');
+}
+function block(text){
+  let out = '', list = []; const flush = () => { if(list.length){ out += '<ul>' + list.map(x => `<li>${inline(x)}</li>`).join('') + '</ul>'; list = []; } };
+  (text || '').split('\n').forEach(l => { const m = l.match(/^\s*[*\-•]\s+(.*)/); if(m) list.push(m[1]); else if(l.trim()){ flush(); out += `<p>${inline(l)}</p>`; } });
+  flush(); return out;
+}
+function ring(sim, color, track){
+  const r = 42, c = 2 * Math.PI * r;
+  return `<div class="ring"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${track}" stroke-width="11"/>
+  <circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(c*sim).toFixed(1)} ${c.toFixed(1)}"/></svg><b>${sim.toFixed(2).replace('.',',')}</b></div>`;
+}
+const badge = resp => { const [l, c] = REPONSES[resp] || [resp, 'other']; return `<span class="badge b-${c}">${esc(l)}</span>`; };
+const excerpt = c => `<details><summary>Lire la réclamation</summary><div class="excerpt">${esc(c.text)}${c.text.length >= 700 ? '…' : ''}</div></details>`;
+
+function analysisHTML(a, replied){
+  const lvl = a.confidence || 'good';
+  const [b, ...rest] = a.cases;
+  const note = `<div class="sect memo"><h2 class="t">Note pour l'agent</h2>
+    ${a.raw ? block(a.raw) : `<section><h3>Résumé</h3>${block(a.summary)}</section><section><h3>Pistes de traitement</h3>${block(a.steps)}</section>`}</div>`;
+  if(lvl === 'none') return `<div class="sect"><div class="conf none">Aucun dossier assez proche dans l'historique. L'assistant n'a pas de référence fiable : traite cette réclamation manuellement.</div></div>` + note;
+  const warn = lvl === 'weak' ? '<div class="conf weak">Rapprochement faible : ces dossiers ressemblent peu à la réclamation. Vérifie-les avant de t\'y fier.</div>' : '';
+  const cb = lvl === 'weak' ? '<span class="cbadge weak">Confiance faible</span>' : '<span class="cbadge good">Bon rapprochement</span>';
+  return `
+  <div class="sect"><div class="head"><h2 class="t">Dossiers déjà traités qui lui ressemblent</h2>${cb}</div>${warn}
+    <article class="best">${ring(b.similarity, '#FFC933', 'rgba(255,255,255,.22)')}
+      <div><small>Meilleur rapprochement · dossier ${esc(b.id)} · ${esc(b.company)}, ${esc(b.date.slice(0,4))}</small><h3>${esc(b.issue)}</h3>${badge(b.response)}</div>${excerpt(b)}</article>
+    <div class="others">${rest.map(c => `<article class="row">${ring(c.similarity, '#7A3CFF', '#E4DFF7')}
+      <div><b>${esc(c.issue)}</b><small>Dossier ${esc(c.id)} · ${esc(c.company)}, ${esc(c.date.slice(0,4))}</small></div>${badge(c.response)}${excerpt(c)}</article>`).join('')}</div></div>` + note;
+}
+
+async function openTicket(id){
+  current = id; loadInbox();
+  const t = await api('/api/agent/tickets/' + id); renderBench(t);
+}
+function renderBench(t){
+  const [lib, cls] = STATUT[t.status];
+  const a = t.analysis, replied = t.status === 'replied';
+  $('#bench').innerHTML = `<div class="bench">
+    <div class="bench-h"><h2>${esc(t.ref)}</h2><span class="badge ${cls}">${lib}</span></div>
+    <div class="letter"><small>Lettre de ${esc(t.name)} · reçue le ${esc(when(t.created))}</small><div class="txt">${esc(t.text)}</div>
+      ${a ? '' : `<div style="margin-top:18px"><button class="btn blue" id="run">Analyser avec le RAG</button>
+        <div class="stages idle" id="stages"><span class="chip-st">1 Retrieval</span><span class="chip-st">2 Augmentation</span><span class="chip-st">3 Generation</span></div><div id="run-err"></div></div>`}</div>
+    ${a ? analysisHTML(a, replied) : ''}
+    ${replied ? `<div class="sent"><span class="badge s-replied">Envoyée le ${esc(when(t.replied))}</span><div class="body">${esc(t.reply)}</div></div>`
+      : a ? `<div class="reply"><h2 class="t">Réponse au client</h2><p class="sub" style="color:var(--ink)">${a.draft ? "Brouillon généré : relis-le et corrige-le avant d'envoyer." : "Aucun brouillon proposé : écris toi-même la réponse au client."}</p>
+        <textarea id="reply-txt" placeholder="Écris ta réponse au client…">${esc(a.draft)}</textarea>
+        <div class="bar"><button class="btn ink" id="send">Envoyer au client</button><span class="note">Le client verra ce texte dans son espace.</span></div><div id="send-err"></div></div>` : ''}
+  </div>`;
+  if($('#run')) $('#run').onclick = () => runAnalysis(t.id);
+  if($('#send')) $('#send').onclick = () => sendReply(t.id);
+}
+function setStep(n){
+  document.querySelectorAll('.chip-st').forEach((el, i) => { el.classList.toggle('done', i + 1 < n); el.classList.toggle('on', i + 1 === n); });
+}
+async function runAnalysis(id){
+  const btn = $('#run'); btn.disabled = true; btn.textContent = 'Analyse en cours…'; $('#run-err').innerHTML = '';
+  const st = $('#stages'); st.classList.remove('idle'); st.classList.add('run'); setStep(1);
+  runTimers = [setTimeout(() => setStep(2), 1800), setTimeout(() => setStep(3), 3600)];
+  try{ await post(`/api/agent/tickets/${id}/analyze`); runTimers.forEach(clearTimeout); await openTicket(id); }
+  catch(e){ runTimers.forEach(clearTimeout); st.classList.remove('run'); st.classList.add('idle'); btn.disabled = false; btn.textContent = 'Analyser avec le RAG';
+    $('#run-err').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+async function sendReply(id){
+  $('#send').disabled = true; $('#send-err').innerHTML = '';
+  try{ await post(`/api/agent/tickets/${id}/send`, {reply: $('#reply-txt').value}); await openTicket(id); }
+  catch(e){ $('#send').disabled = false; $('#send-err').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+/* ---------- QUALITE ---------- */
+async function loadStats(){
+  const s = await api('/api/stats');
+  const hbars = (arr, label = x => x) => { const max = arr[0].count;
+    return arr.map((a, i) => `<div class="hbar"><span>${esc(label(a.label))}</span><span class="track"><i style="width:${a.count/max*100}%;background:${PAL[i % 6]};animation-delay:${i*70}ms"></i></span><em>${fr(a.count)}</em></div>`).join(''); };
+  const top = s.products[0], ti = s.issues[0];
+  const shareI = Math.round(ti.count / s.total * 100), shareP = Math.round(top.count / s.total * 100);
+  const monet = (s.responses.find(r => r.label === 'Closed with monetary relief') || {count:0}).count;
+  const ymax = Math.max(...s.years.map(y => y.count));
+  const tot = s.responses.reduce((a, r) => a + r.count, 0); let acc = 0;
+  const stops = s.responses.map((r, i) => { const a = acc / tot * 100; acc += r.count; return `${PAL[i % 6]} ${a}% ${acc / tot * 100}%`; }).join(',');
+  const L = s.live;
+  $('#reg').innerHTML = `
+    <h2 class="sec-title" style="margin-top:12px">Réclamations reçues dans l'application</h2>
+    <div class="bento">
+      <div class="tile l1"><span>à traiter (nouvelles)</span><b>${L.new}</b></div>
+      <div class="tile l2"><span>analysées, en attente de réponse</span><b>${L.analyzed}</b></div>
+      <div class="tile l3"><span>répondues au client</span><b>${L.replied}</b></div>
+    </div>
+    <h2 class="sec-title">Ce que montre l'historique (${fr(s.total)} réclamations)</h2>
+    <p class="sub">${shareP} % concernent « ${esc(top.label.split(' or ')[0])} » et ${(monet/s.total*100).toFixed(1).replace('.',',')} % se sont terminées par une compensation.</p>
+    <div class="panels">
+      <div class="panel"><h3>Produits</h3>${hbars(s.products)}</div>
+      <div class="panel"><h3>Problèmes les plus fréquents</h3>${hbars(s.issues)}</div>
+      <div class="panel"><h3>Issue des dossiers</h3><div class="donut-wrap"><div class="donut" style="background:conic-gradient(${stops})"></div>
+        <div class="legend">${s.responses.map((r, i) => `<div><i style="background:${PAL[i % 6]}"></i>${esc((REPONSES[r.label] || [r.label])[0])}<b>${fr(r.count)}</b></div>`).join('')}</div></div></div>
+      <div class="panel"><h3>Réclamations par année</h3><div class="years">${s.years.map((y, i) => `<div style="height:${y.count/ymax*100}%;animation-delay:${i*50}ms" title="${y.label} : ${y.count}"><span>${String(y.label).slice(2)}</span></div>`).join('')}</div></div>
+    </div>
+    <div class="insight"><strong>À traiter en priorité</strong><span>Le problème « ${esc(ti.label)} » pèse ${shareI} % de l'historique : le corriger à la source réduirait le plus de réclamations.</span></div>`;
+}
+
+go(SPACES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'client');
+</script>
+</body>
+</html>
